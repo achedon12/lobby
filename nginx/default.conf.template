@@ -37,7 +37,7 @@ server {
     gzip_min_length 1024;
     # `text/xml` ET `application/xml` : nginx sert sitemap.xml en text/xml, et
     # ne compressait donc rien avec la seule variante `application/`.
-    gzip_types text/plain text/css text/xml application/javascript application/json application/xml application/rss+xml image/svg+xml application/manifest+json;
+    gzip_types text/plain text/css text/xml text/javascript application/javascript application/json application/xml application/rss+xml image/svg+xml application/manifest+json;
 
     # `/fr/` n'est jamais généré : le français vit sur `/`. La redirection
     # permanente existe pour les liens déjà écrits à la main, et pour qu'un
@@ -50,16 +50,20 @@ server {
     # ajouter une page ou une langue met le fichier à jour tout seul.
     include /etc/nginx/redirects.conf;
 
-    # L'export produit `/index.html` ; le servir aussi sous son nom de fichier
-    # créerait une seconde URL pour la même page.
+    # L'export produit `/index.html`, `/en/index.html`, `/about/index.html`… ;
+    # les servir aussi sous leur nom de fichier créerait une seconde URL pour
+    # chaque page. Toutes redirigent vers leur dossier, barre finale comprise.
     #
     # ⚠️ Le test sur $request_uri est OBLIGATOIRE. Le module `index` réécrit `/`
-    # en `/index.html` EN INTERNE et repasse par les locations : un
-    # `return 301 /` inconditionnel se déclenche sur cette réécriture et fait
-    # boucler la page d'accueil sur elle-même. $request_uri, lui, garde
-    # toujours l'adresse d'origine du client.
-    location = /index.html {
-        if ($request_uri = /index.html) { return 301 /; }
+    # en `/index.html` EN INTERNE et repasse par les locations : un `return 301`
+    # inconditionnel se déclenche sur cette réécriture et fait boucler la page
+    # sur elle-même. $request_uri, lui, garde toujours l'adresse d'origine du
+    # client.
+    #
+    # Capture NOMMÉE (`$dir`) et non `$1` : la regex du `if` réinitialise les
+    # captures numérotées, `$1` y serait vide.
+    location ~ ^(?<dir>/(?:.*/)?)index\.html$ {
+        if ($request_uri ~ "^[^?]*/index\.html") { return 301 $dir; }
         include /etc/nginx/security-headers.conf;
         add_header Cache-Control "public, max-age=0, must-revalidate" always;
     }
@@ -80,6 +84,7 @@ server {
         include /etc/nginx/security-headers.conf;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
         access_log off;
+        try_files $uri =404;
     }
 
     location ~* \.(png|svg|ico|webp|woff2)$ {
@@ -93,7 +98,17 @@ server {
     location / {
         include /etc/nginx/security-headers.conf;
         add_header Cache-Control "public, max-age=0, must-revalidate" always;
-        try_files $uri $uri/ $uri.html =404;
+        # ⚠️ PAS de `$uri.html` : l'export n'écrit que des `index.html` de
+        # dossier, et le seul fichier `.html` à la racine est `404.html`. Avec
+        # lui, `/404` servait la page d'erreur en 200 — une « soft 404 » que
+        # Search Console signale, et une page « introuvable » indexable.
+        #
+        # `${uri}index.html` et non `$uri/` : avec `$uri/`, un dossier sans
+        # index (`/_next/`, `/_next/static/media/`) répondait 403 au lieu de
+        # 404, et un dossier demandé sans barre finale était redirigé par nginx
+        # lui-même. Les seules redirections de barre finale sont celles,
+        # explicites, de `redirects.conf`.
+        try_files $uri ${uri}index.html =404;
     }
 
     error_page 404 /404.html;
@@ -101,6 +116,23 @@ server {
         internal;
         include /etc/nginx/security-headers.conf;
         add_header Cache-Control "no-store" always;
+    }
+
+    # Les `.txt` de l'export sont les charges RSC que le routeur de Next va
+    # chercher au survol d'un lien (`index.txt`, `__next.*.txt`). Servies en
+    # 200 et en `text/plain`, elles étaient indexables : un moteur pouvait
+    # référencer du JSON interne comme une page du site.
+    location ~* \.txt$ {
+        include /etc/nginx/security-headers.conf;
+        add_header X-Robots-Tag "noindex" always;
+        add_header Cache-Control "public, max-age=0, must-revalidate" always;
+    }
+
+    # `robots.txt`, lui, doit rester lisible de tous, sans `noindex` : une
+    # location exacte l'emporte sur l'expression régulière juste au-dessus.
+    location = /robots.txt {
+        include /etc/nginx/security-headers.conf;
+        add_header Cache-Control "public, max-age=3600" always;
     }
 
     # Le plan du site est servi en `application/xml`, comme le font
