@@ -40,6 +40,7 @@ export const en: Dictionary = {
                     '100 puzzles',
                     'No account',
                 ],
+                genre: 'Platformer, puzzle',
                 description:
                     'A platformer whose scenery is the browser window: every platform is pinned to an edge, and resizing the window moves the level itself. 100 hand-built puzzles, then endless generated runs, with no account and no ads.',
             },
@@ -50,6 +51,7 @@ export const en: Dictionary = {
                     '204 exhibits',
                     'No account',
                 ],
+                genre: 'Educational, cybersecurity',
                 description:
                     'A game where you learn to spot fake messages. You are shown an email, a sign-in page, a text or an invoice, and you click on what’s wrong — or declare the exhibit genuine, because a third of them are. Every organisation in it is invented.',
             },
@@ -60,6 +62,7 @@ export const en: Dictionary = {
                     'Daily',
                     'No account',
                 ],
+                genre: 'Geography, daily puzzle',
                 description:
                     'Guess the country of the day from its outline alone. Every guess tells you how far away it is and which way to head: six tries to close in. The same puzzle for everyone, every day, with no sign-up and no ads.',
             },
@@ -70,6 +73,7 @@ export const en: Dictionary = {
                     'Daily',
                     'No account',
                 ],
+                genre: 'Card game, push your luck',
                 description:
                     'Draw cards to grow the pot — five bombs are hiding in the deck. Bank too early and you leave points behind; bank too late and you lose everything. Everyone plays the same daily deal, with a daily leaderboard and no sign-up.',
             },
@@ -80,8 +84,9 @@ export const en: Dictionary = {
                     'Real time',
                     'Account',
                 ],
+                genre: 'Social deduction, party game',
                 description:
-                    'Werewolf online, with your friends. Progression, cosmetics, clans and ELO ranking, plus a companion Discord bot that starts games straight from your server.',
+                    'Werewolf online, with friends or strangers, in French. 31 roles, several game modes (Classic, Japanese, Ultimate, One Night), 8 to 18 players, by text or by voice. Clans, a leaderboard and a Discord server.',
             },
         },
     },
@@ -117,7 +122,7 @@ export const en: Dictionary = {
     legal: {
         title: 'Legal notice',
         titleTag: 'Legal notice — jeux.leoderoin.fr',
-        description: 'Publisher, host and terms of use for jeux.leoderoin.fr.',
+        description: 'Publisher, host and terms of use for jeux.leoderoin.fr, a personal, non-commercial site with no ads and no affiliate links.',
         heading: 'Legal notice',
         lede: 'The information French law requires for a publicly accessible site.',
         sections: [

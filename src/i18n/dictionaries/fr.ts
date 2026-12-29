@@ -35,6 +35,8 @@ export const fr = {
         heading: 'Les jeux',
         statusBeta: 'En bêta',
         statusSoon: 'Bientôt',
+        // `genre` ne s'affiche nulle part : il alimente le JSON-LD, comme
+        // `description`.
         items: {
             reflow: {
                 name: 'Reflow',
@@ -43,6 +45,7 @@ export const fr = {
                     '100 énigmes',
                     'Sans compte',
                 ],
+                genre: 'Plateforme, réflexion',
                 description:
                     'Un jeu de plateforme dont le décor est la fenêtre du navigateur : chaque plateforme est accrochée à un bord, et redimensionner la fenêtre déplace le niveau. 100 énigmes écrites à la main, puis des parties engendrées à l’infini, sans compte et sans publicité.',
             },
@@ -53,6 +56,7 @@ export const fr = {
                     '204 pièces',
                     'Sans compte',
                 ],
+                genre: 'Éducatif, sécurité informatique',
                 description:
                     'Un jeu où l’on apprend à repérer les faux messages. On présente un courriel, une page de connexion, un SMS ou une facture, et il faut cliquer sur ce qui cloche — ou déclarer la pièce authentique, car un tiers d’entre elles le sont. Toutes les organisations y sont inventées.',
             },
@@ -63,6 +67,7 @@ export const fr = {
                     'Chaque jour',
                     'Sans compte',
                 ],
+                genre: 'Géographie, jeu quotidien',
                 description:
                     'Devinez le pays du jour à sa seule silhouette. Chaque proposition vous donne la distance qui vous en sépare et le cap à suivre : six essais pour converger. La même partie pour tout le monde, chaque jour, sans inscription et sans publicité.',
             },
@@ -73,6 +78,7 @@ export const fr = {
                     'Chaque jour',
                     'Sans compte',
                 ],
+                genre: 'Jeu de cartes, stop ou encore',
                 // Affichée nulle part : elle alimente le JSON-LD, qui décrit
                 // chaque jeu aux moteurs. La tuile, elle, montre l'illustration.
                 description:
@@ -85,8 +91,9 @@ export const fr = {
                     'Temps réel',
                     'Avec compte',
                 ],
+                genre: 'Déduction sociale, jeu d’ambiance',
                 description:
-                    'Le Loup-Garou en ligne, avec vos amis, en français. Progression, cosmétiques, clans et classement ELO, plus un bot Discord compagnon pour lancer les parties directement depuis votre serveur.',
+                    'Le Loup-Garou en ligne, entre amis ou avec des inconnus, en français. 31 rôles, plusieurs modes de jeu (Classique, Japonais, Ultimate, One Night), de 8 à 18 joueurs, au clavier ou en vocal. Clans, classement et serveur Discord.',
             },
         },
     },
@@ -123,7 +130,7 @@ export const fr = {
         title: 'Mentions légales',
         titleTag: 'Mentions légales — jeux.leoderoin.fr',
         description:
-            'Éditeur, hébergeur et conditions d’utilisation du site jeux.leoderoin.fr.',
+            'Éditeur, hébergeur et conditions d’utilisation de jeux.leoderoin.fr, un site personnel et non commercial, sans publicité ni lien affilié.',
         heading: 'Mentions légales',
         lede: 'Les informations exigées par la loi pour un site accessible au public.',
         sections: [
