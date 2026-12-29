@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/fredoka": "^6.0.0",
-    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource-variable/outfit": "^6.0.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26",
     "@types/react": "^19",
