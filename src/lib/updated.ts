@@ -14,7 +14,7 @@ import type { ContentKey, RouteKey } from '@/i18n/routes';
  * n'a pas suivi est pire que pas de date du tout.
  */
 export const UPDATED: Record<RouteKey, string> = {
-    home: '2026-08-20',
+    home: '2026-12-29',
     about: '2026-08-20',
     legal: '2026-08-20',
     privacy: '2026-08-20',

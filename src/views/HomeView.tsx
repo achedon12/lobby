@@ -1,5 +1,5 @@
 import { GameCard } from '@/components/GameCard';
-import { GAMES, LIVE_GAMES_COUNT } from '@/data/games';
+import { GAMES, LIVE_GAMES_COUNT, PLAYABLE_GAMES } from '@/data/games';
 import { getDictionary } from '@/i18n';
 import { format } from '@/i18n/format';
 import type { Locale } from '@/i18n/config';
@@ -28,7 +28,9 @@ export function HomeView({ locale }: { locale: Locale }) {
                 jeu, et y résoudre ces domaines serait du travail pur perte.
 
                 React 19 remonte ces balises dans le <head> tout seul. */}
-            {GAMES.map((game) => (
+            {/* Les jeux à venir n'ont pas de DNS : les résoudre serait une
+                requête perdue d'avance. */}
+            {PLAYABLE_GAMES.map((game) => (
                 <link key={game.id} rel="dns-prefetch" href={new URL(game.url).origin} />
             ))}
 

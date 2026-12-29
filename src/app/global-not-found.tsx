@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BrandMark, BrandWordmark } from '@/components/BrandMark';
 import { ThemeScript } from '@/components/ThemeScript';
 import { display, sans } from '@/fonts';
-import { GAMES, gameHost } from '@/data/games';
+import { PLAYABLE_GAMES, gameHost } from '@/data/games';
 import { getDictionary } from '@/i18n';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_NAMES } from '@/i18n/config';
 import { path } from '@/i18n/routes';
@@ -24,9 +24,9 @@ const dictionary = getDictionary(DEFAULT_LOCALE);
 export const metadata: Metadata = {
     title: dictionary.notFound.title,
     description: dictionary.notFound.body,
-    // Servie en 404, elle n'a rien à faire dans un index — et `noindex` la
-    // protège aussi si elle se retrouvait un jour derrière un 200.
-    robots: { index: false, follow: true },
+    // Pas de `robots` ici : Next pose déjà `<meta name="robots"
+    // content="noindex">` sur cette page, et le déclarer en plus émettait DEUX
+    // balises robots contradictoires dans le même <head>.
 };
 
 export default function GlobalNotFound() {
@@ -87,7 +87,7 @@ export default function GlobalNotFound() {
                         {dictionary.games.heading}
                     </h2>
                     <ul className="mt-2 flex flex-col divide-y divide-border-subtle border-y border-border-subtle">
-                        {GAMES.map((game) => (
+                        {PLAYABLE_GAMES.map((game) => (
                             <li key={game.id}>
                                 <a
                                     href={game.url}
