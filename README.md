@@ -2,8 +2,9 @@
 
 Panneau des jeux publiés sur les domaines de Léo Deroin. Quatre pages, quatre
 langues, entièrement statique : elle ne fait que **pointer vers**
-`reflow.leoderoin.fr`, `anguille.page`, `azimut.page`, `pushyourluck.net`
-et `loupsgarous.net`, elle ne les héberge pas.
+`azimut.page`, `pushyourluck.net` et `loupsgarous.net`, elle ne les héberge
+pas. Reflow et Anguille y sont annoncés « bientôt », sans lien, tant que leur
+domaine ne répond pas.
 
 C'est délibéré. Servir un jeu à deux adresses le ferait entrer en concurrence
 avec lui-même dans les résultats de recherche, et aucun `hreflang` ne rattrape
@@ -25,7 +26,7 @@ docker compose -p jeux -f docker-compose.dev.yml up -d --build
 Avant de pousser :
 
 ```bash
-npm run check        # typecheck + lint + build
+npm run check        # typecheck + lint + build + contrôle SEO de out/
 ```
 
 ## Ce que fait le projet
@@ -62,7 +63,9 @@ scripts/export-og.mts   rasterise les SVG de public/ en PNG
 
 ## Ajouter un jeu
 
-1. Une entrée dans `src/data/games.ts` (URL, dépôt, statut, accent, icône).
+1. Une entrée dans `src/data/games.ts` (URL, statut, accent, icône, année,
+   langues du jeu). **`status: 'soon'` tant que l'adresse ne répond pas 200** :
+   la tuile s'affiche sans lien, hors compteur et hors JSON-LD.
 2. La copie dans **les quatre** dictionnaires — `npm run typecheck` refuse de
    compiler tant qu'il en manque une.
 3. Une paire de variables `--card-accent` dans `globals.css` si la couleur du
@@ -127,7 +130,13 @@ Ce qui est en place, et qu'il ne faut pas casser :
 - `sitemap.xml` avec `lastmod`, `changefreq` et `priority` sur chaque URL — et
   **sans** `xhtml:link` : ces éléments désactivent le visualiseur XML du
   navigateur, et les `hreflang` sont déjà dans le `<head>` des seize pages ;
-- JSON-LD `WebSite` + `ItemList` de `VideoGame`, prix zéro déclaré ;
+- JSON-LD `WebSite` + `Person` + `ItemList` des jeux **jouables** en
+  `VideoGame` (genre, langues du jeu, année, gratuit, prix zéro), et un
+  `BreadcrumbList` sur les pages secondaires — `npm run seo` en vérifie la
+  syntaxe ;
+- une vraie 404 servie en **404** par nginx, y compris sur `/404` ; les
+  `…/index.html` redirigés vers leur dossier ; les charges RSC `.txt` en
+  `X-Robots-Tag: noindex` ;
 - Open Graph et Twitter Card avec une image 1200×630 **par langue** ;
 - `/fr/` redirigé en 301 vers `/`, pour ne jamais avoir deux fois la même page.
 
@@ -178,16 +187,18 @@ Search Console. Vide, aucune balise n'est émise.
 
 ## Performance
 
-Mesuré sur l'image de production, Lighthouse 12, sans Matomo :
+Mesuré sur l'image de production et sur `out/` servi en local, Lighthouse 12,
+sans Matomo :
 
 | | Mobile | Desktop |
 |---|---|---|
-| Performance | 97 | 100 |
+| Performance | 98 | 100 |
 | Accessibilité | 100 | 100 |
 | Bonnes pratiques | 100 | 100 |
 | SEO | 100 | 100 |
 
-CLS 0, TBT 10 ms, 328 Ko au total. La page « à propos » est à 98 en mobile.
+Mesuré le 29 décembre 2026 sur l'accueil (fr, es), `/en/`, `/about/` et
+`/de/impressum/` : mêmes scores partout.
 Voir `docs/seo.md` pour l'audit complet.
 
 ## Ce qui reste à faire
