@@ -376,6 +376,21 @@
         transition-duration: 80ms;
     }
 
+    /* Un jeu à venir n'a pas de lien : la tuile ne doit pas promettre un clic.
+       Ni soulèvement au survol, ni enfoncement à l'appui, et une vignette un
+       peu éteinte pour la distinguer d'un coup d'œil des jeux jouables. */
+    .tile.tile-soon,
+    .tile.tile-soon:hover,
+    .tile.tile-soon:active {
+        transform: rotate(var(--tilt)) translateY(0);
+    }
+
+    .tile.tile-soon .tile-art,
+    .tile.tile-soon:hover .tile-art {
+        transform: none;
+        filter: saturate(0.55) brightness(0.85);
+    }
+
     /* Le halo gris que pose iOS au toucher se superpose à cet appui et le
        brouille. Il n'est retiré que parce qu'il est REMPLACÉ. */
     .tile .card-link {

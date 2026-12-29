@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { gameHost, type Game } from '@/data/games';
+import { gameHost, isPlayable, type Game } from '@/data/games';
 import type { Dictionary } from '@/i18n';
 import { GameArt } from './GameArt';
 
@@ -21,6 +21,10 @@ export function GameCard({
     const copy = dictionary.games.items[game.id];
     const host = gameHost(game);
     const destinationId = `destination-${game.id}`;
+    // Un jeu `soon` n'a pas encore d'adresse qui réponde : un lien vers lui
+    // serait un lien mort, pour le visiteur comme pour un robot. La tuile
+    // reste, sans lien, sans domaine, avec son étiquette « Bientôt ».
+    const playable = isPlayable(game);
 
     // Un jeu en ligne ne porte AUCUN badge : c'est le cas normal, et l'annoncer
     // sur chaque tuile ne fait qu'ajouter du bruit. Seule une exception mérite
@@ -34,7 +38,7 @@ export function GameCard({
         <article
             data-accent={game.accent}
             style={{ '--tilt': `${tilt}deg` } as React.CSSProperties}
-            className="tile group relative flex w-full flex-col overflow-hidden rounded-2xl border-2 border-border-strong bg-bg-elevated shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]"
+            className={`tile${playable ? '' : ' tile-soon'} group relative flex w-full flex-col overflow-hidden rounded-2xl border-2 border-border-strong bg-bg-elevated shadow-[var(--shadow-card)] ${playable ? 'hover:shadow-[var(--shadow-card-hover)]' : ''}`}
         >
             <div className="relative aspect-[5/3] overflow-hidden bg-[#0c0918]">
                 <div className="tile-art size-full">
@@ -60,13 +64,17 @@ export function GameCard({
             <div className="flex flex-col gap-1 bg-[var(--card-accent-soft)]/40 px-4 py-3.5">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <h3 className="text-lg leading-tight font-semibold">
-                        <a
-                            href={game.url}
-                            aria-describedby={destinationId}
-                            className="card-link text-fg no-underline outline-none group-hover:text-[var(--card-accent)]"
-                        >
-                            {copy.name}
-                        </a>
+                        {playable ? (
+                            <a
+                                href={game.url}
+                                aria-describedby={destinationId}
+                                className="card-link text-fg no-underline outline-none group-hover:text-[var(--card-accent)]"
+                            >
+                                {copy.name}
+                            </a>
+                        ) : (
+                            copy.name
+                        )}
                     </h3>
                     {/* La seule action de la page emmène ailleurs, et rien ne
                         le disait. Le domaine l'annonce — une information, pas
@@ -82,13 +90,15 @@ export function GameCard({
                         4,5:1 sur le panneau teinté — Lighthouse l'a signalé.
                         La discrétion vient de la taille, pas d'un texte
                         délavé. */}
-                    <span
-                        id={destinationId}
-                        className="inline-flex items-center gap-0.5 text-[0.7rem] text-fg-muted"
-                    >
-                        {host}
-                        <ArrowUpRight aria-hidden="true" className="size-3" />
-                    </span>
+                    {playable && (
+                        <span
+                            id={destinationId}
+                            className="inline-flex items-center gap-0.5 text-[0.7rem] text-fg-muted"
+                        >
+                            {host}
+                            <ArrowUpRight aria-hidden="true" className="size-3" />
+                        </span>
+                    )}
                 </div>
 
                 {/* Trois repères FACTUELS, les mêmes axes d'un jeu à l'autre —

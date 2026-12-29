@@ -21,31 +21,19 @@ export type Game = {
     icon: GameIconKey;
     /** Sert au `datePublished` du JSON-LD. */
     year: number;
+    /**
+     * Les langues dans lesquelles le JEU se joue — pas celles de ce panneau.
+     * C'est le `inLanguage` de son `VideoGame` : annoncer un jeu en allemand
+     * sur la page allemande alors qu'il n'existe qu'en français serait faux.
+     */
+    languages: readonly string[];
 };
 
 // L'ORDRE de ce tableau est celui de la page. Le plus récent d'abord serait
-// arbitraire : c'est le plus abouti qui ouvre, puisque c'est celui qui a le
-// plus de chances de retenir un visiteur venu d'un moteur de recherche.
+// arbitraire : ce sont les jeux jouables qui ouvrent, puisque ce sont eux qui
+// ont une chance de retenir un visiteur venu d'un moteur de recherche. Les
+// jeux à venir ferment la liste.
 export const GAMES: readonly Game[] = [
-    {
-        id: 'reflow',
-        url: 'https://reflow.leoderoin.fr',
-        status: 'live',
-        accent: 'violet',
-        icon: 'frame',
-        year: 2026,
-    },
-    {
-        // Deux cent quatre pièces et quinze pages d'explication : c'est le jeu
-        // le plus fourni du lot, et le seul dont le contenu ait une utilité en
-        // dehors de la partie.
-        id: 'anguille',
-        url: 'https://anguille.page',
-        status: 'live',
-        accent: 'phosphor',
-        icon: 'scan',
-        year: 2026,
-    },
     {
         id: 'azimut',
         url: 'https://azimut.page',
@@ -53,6 +41,7 @@ export const GAMES: readonly Game[] = [
         accent: 'azure',
         icon: 'compass',
         year: 2026,
+        languages: ['fr', 'en', 'es', 'de'],
     },
     {
         id: 'push-your-luck',
@@ -61,6 +50,7 @@ export const GAMES: readonly Game[] = [
         accent: 'gold',
         icon: 'spade',
         year: 2026,
+        languages: ['fr', 'en'],
     },
     {
         id: 'loups-garous',
@@ -69,8 +59,42 @@ export const GAMES: readonly Game[] = [
         accent: 'crimson',
         icon: 'moon',
         year: 2025,
+        languages: ['fr'],
+    },
+    // ⚠️ `soon` : ces deux domaines ne sont PAS déployés — aucun enregistrement
+    // DNS au 29 décembre 2026. Leur tuile reste visible, sans lien, et ils
+    // sont exclus du compteur, du JSON-LD et des liens de la page 404. Les
+    // repasser en `live` le jour où leur adresse répond 200.
+    {
+        id: 'reflow',
+        url: 'https://reflow.leoderoin.fr',
+        status: 'soon',
+        accent: 'violet',
+        icon: 'frame',
+        year: 2026,
+        languages: ['fr', 'en', 'es', 'de'],
+    },
+    {
+        id: 'anguille',
+        url: 'https://anguille.page',
+        status: 'soon',
+        accent: 'phosphor',
+        icon: 'scan',
+        year: 2026,
+        languages: ['fr', 'en', 'es', 'de'],
     },
 ];
+
+/**
+ * Les jeux qu'on peut réellement ouvrir. Un jeu `soon` n'a pas d'adresse qui
+ * réponde : il ne doit apparaître ni comme lien, ni dans les données
+ * structurées, ni dans le compteur.
+ */
+export function isPlayable(game: Game): boolean {
+    return game.status !== 'soon';
+}
+
+export const PLAYABLE_GAMES = GAMES.filter(isPlayable);
 
 export const LIVE_GAMES_COUNT = GAMES.filter((game) => game.status === 'live').length;
 

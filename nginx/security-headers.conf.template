@@ -16,6 +16,11 @@
 # l'exfiltration vers un serveur arbitraire.
 add_header Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' __MATOMO_HOST__; style-src 'self' 'unsafe-inline'; img-src 'self' data: __MATOMO_HOST__; font-src 'self' data:; connect-src 'self' __MATOMO_HOST__; manifest-src 'self'; upgrade-insecure-requests" always;
 add_header X-Content-Type-Options "nosniff" always;
+# Le proxy inverse redirige déjà http vers https, mais ne pose pas HSTS : sans
+# lui, la toute première requête d'un visiteur part encore en clair. Ni
+# `includeSubDomains` ni `preload` : les autres sous-domaines de leoderoin.fr
+# ne sont pas gérés ici, et `preload` est quasi irréversible.
+add_header Strict-Transport-Security "max-age=31536000" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 # Un annuaire de liens n'a besoin d'aucune de ces interfaces : les refuser

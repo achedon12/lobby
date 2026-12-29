@@ -41,6 +41,7 @@ export const es: Dictionary = {
                     '100 enigmas',
                     'Sin cuenta',
                 ],
+                genre: 'Plataformas, rompecabezas',
                 description:
                     'Un juego de plataformas cuyo escenario es la ventana del navegador: cada plataforma está anclada a un borde, y redimensionar la ventana mueve el nivel. 100 enigmas escritos a mano y luego partidas generadas sin fin, sin cuenta y sin publicidad.',
             },
@@ -51,6 +52,7 @@ export const es: Dictionary = {
                     '204 piezas',
                     'Sin cuenta',
                 ],
+                genre: 'Educativo, ciberseguridad',
                 description:
                     'Un juego donde se aprende a detectar mensajes falsos. Se presenta un correo, una página de acceso, un SMS o una factura, y hay que hacer clic en lo que falla — o declarar la pieza auténtica, porque una de cada tres lo es. Todas las organizaciones son inventadas.',
             },
@@ -61,6 +63,7 @@ export const es: Dictionary = {
                     'Cada día',
                     'Sin cuenta',
                 ],
+                genre: 'Geografía, reto diario',
                 description:
                     'Adivina el país del día solo por su silueta. Cada intento te indica a qué distancia está y en qué dirección: seis oportunidades para acercarte. La misma partida para todos, cada día, sin registro y sin publicidad.',
             },
@@ -71,6 +74,7 @@ export const es: Dictionary = {
                     'Cada día',
                     'Sin cuenta',
                 ],
+                genre: 'Juego de cartas, tentar la suerte',
                 description:
                     'Roba cartas para agrandar el bote: cinco bombas esperan en la baraja. Si te plantas demasiado pronto dejas puntos sobre la mesa; si tardas demasiado lo pierdes todo. La partida del día es la misma para todos, con clasificación diaria y sin registro.',
             },
@@ -81,8 +85,9 @@ export const es: Dictionary = {
                     'Tiempo real',
                     'Con cuenta',
                 ],
+                genre: 'Deducción social, juego de fiesta',
                 description:
-                    'Hombres Lobo en línea, con tus amigos. Progresión, cosméticos, clanes y clasificación ELO, además de un bot de Discord que lanza las partidas desde tu propio servidor.',
+                    'Hombres Lobo en línea, con amigos o desconocidos, en francés. 31 roles, varios modos de juego (Clásico, Japonés, Ultimate, One Night), de 8 a 18 jugadores, por texto o por voz. Clanes, clasificación y servidor de Discord.',
             },
         },
     },
@@ -118,7 +123,7 @@ export const es: Dictionary = {
     legal: {
         title: 'Aviso legal',
         titleTag: 'Aviso legal — jeux.leoderoin.fr',
-        description: 'Editor, alojamiento y condiciones de uso de jeux.leoderoin.fr.',
+        description: 'Editor, alojamiento y condiciones de uso de jeux.leoderoin.fr, un sitio personal y sin fines comerciales, sin publicidad ni enlaces de afiliados.',
         heading: 'Aviso legal',
         lede: 'La información que la ley francesa exige para un sitio accesible al público.',
         sections: [

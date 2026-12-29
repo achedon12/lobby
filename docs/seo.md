@@ -1,6 +1,6 @@
 # Audit SEO et performance
 
-Mesuré le **20 août 2026** sur l'image de production (`docker compose -p jeux up
+Mesuré le **20 août 2026**, rejoué le **29 décembre 2026**, sur l'image de production (`docker compose -p jeux up
 -d --build`), avec Lighthouse 12 en local. À rejouer après tout changement de
 mise en page, de police ou de configuration nginx.
 
@@ -10,12 +10,12 @@ Page d'accueil :
 
 | | Mobile | Desktop |
 |---|---|---|
-| Performance | **97** | **100** |
+| Performance | **98** | **100** |
 | Accessibilité | **100** | **100** |
 | Bonnes pratiques | **100** | **100** |
 | SEO | **100** | **100** |
 
-Page « à propos », en mobile : **98 / 100 / 100 / 100**.
+Pages « à propos » et légales, en mobile : **98 / 100 / 100 / 100**.
 
 Signaux web essentiels, en mobile : **FCP 0,8 s · LCP 2,6 s · TBT 10 ms ·
 CLS 0**. Poids total **328 Ko**.
@@ -47,6 +47,15 @@ les bonnes pratiques tombent à 96 — voir « Ce qui reste à faire ».
 - `/en` redirigé vers `/en/`, et de même pour chaque slug « à propos » — sans
   quoi chaque page serait servie à deux adresses.
 
+- `lastmod` écrit à la main par page (`src/lib/updated.ts`), jamais la date
+  de construction.
+- La page 404 répond **404**, y compris sur `/404` (le `$uri.html` du
+  `try_files` la servait en 200). Un dossier sans index répond 404, pas 403.
+- Toute adresse en `…/index.html` est redirigée en 301 vers son dossier.
+- Les charges RSC (`index.txt`, `__next.*.txt`) portent
+  `X-Robots-Tag: noindex` : elles étaient indexables.
+- HSTS posé par le conteneur, sans `includeSubDomains`.
+
 ### Contenu
 
 - `<title>` unique par langue, 39 à 57 caractères, sous la limite d'affichage de
@@ -55,8 +64,10 @@ les bonnes pratiques tombent à 96 — voir « Ce qui reste à faire ».
   noms des jeux — c'est ce qu'on cherche.
 - Un seul `<h1>` par page ; hiérarchie `h1` → `h2` → `h3` respectée.
 - Données structurées JSON-LD : `WebSite`, `Person`, et un `ItemList` de
-  `VideoGame` avec un `Offer` à prix zéro sur l'accueil ; une `AboutPage` liée
-  au site sur la seconde page. C'est ce qui permet à un moteur de comprendre
+  `VideoGame` avec un `Offer` à prix zéro sur l'accueil — jeux jouables
+  seulement, avec genre, langues du jeu, année et `isAccessibleForFree` ;
+  une `AboutPage` ou `WebPage` avec son `BreadcrumbList` sur les autres pages.
+  `npm run seo` vérifie la syntaxe sur l'export. C'est ce qui permet à un moteur de comprendre
   que la page est un annuaire, et que les jeux sont gratuits.
 - **Maillage interne** : les tuiles de l'accueil sont le seul chemin vers les
   jeux, volontairement. Le pied de page ne les répète pas.
@@ -130,9 +141,8 @@ premier rendu.
   compatibilité de Next et son moteur d'hydratation. Les retirer demanderait
   d'abandonner React côté client, pour un seul composant interactif — le
   sélecteur de thème. Le coût mesuré est de 14 Ko ; ça ne vaut pas le prix.
-- **`lastmod` absent du sitemap.** Une date recalculée à chaque construction
-  ment sur la fraîcheur du contenu, et Google ignore les `lastmod` qu'il juge
-  peu fiables. Mieux vaut ne rien déclarer.
+- **Pas de brotli.** L'image `nginx-unprivileged` slim n'embarque pas le
+  module ; gzip suffit pour un site de cette taille.
 - **LCP à 2,6 s en mobile** est mesuré sous la simulation Lighthouse — 4G lente
   et processeur divisé par quatre. En desktop il est à 0,5 s. Testé : passer les
   polices en `font-display: optional` ne change rien, elles ne sont pas en

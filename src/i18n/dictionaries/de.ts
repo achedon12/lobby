@@ -41,6 +41,7 @@ export const de: Dictionary = {
                     '100 Rätsel',
                     'Ohne Konto',
                 ],
+                genre: 'Jump ’n’ Run, Rätsel',
                 description:
                     'Ein Jump-and-Run, dessen Kulisse das Browserfenster ist: jede Plattform hängt an einem Rand, und die Fenstergröße zu ändern verschiebt das Level selbst. 100 handgebaute Rätsel, danach endlos erzeugte Partien, ohne Konto und ohne Werbung.',
             },
@@ -51,6 +52,7 @@ export const de: Dictionary = {
                     '204 Belege',
                     'Ohne Konto',
                 ],
+                genre: 'Lernspiel, IT-Sicherheit',
                 description:
                     'Ein Spiel, in dem man gefälschte Nachrichten erkennen lernt. Gezeigt werden eine E-Mail, eine Anmeldeseite, eine SMS oder eine Rechnung, und man klickt an, was nicht stimmt — oder erklärt den Beleg für echt, denn jeder dritte ist es. Alle Organisationen darin sind erfunden.',
             },
@@ -61,6 +63,7 @@ export const de: Dictionary = {
                     'Täglich',
                     'Ohne Konto',
                 ],
+                genre: 'Geografie, Tagesrätsel',
                 description:
                     'Errate das Land des Tages allein an seiner Silhouette. Jeder Versuch verrät Entfernung und Richtung: sechs Anläufe, um näher zu kommen. Für alle dasselbe Rätsel, jeden Tag, ohne Anmeldung und ohne Werbung.',
             },
@@ -71,6 +74,7 @@ export const de: Dictionary = {
                     'Täglich',
                     'Ohne Konto',
                 ],
+                genre: 'Kartenspiel, Risikospiel',
                 description:
                     'Ziehe Karten, um den Topf zu füllen — fünf Bomben stecken im Stapel. Kassierst du zu früh, lässt du Punkte liegen; kassierst du zu spät, verlierst du alles. Die Partie des Tages ist für alle dieselbe, mit täglicher Rangliste und ohne Anmeldung.',
             },
@@ -81,8 +85,9 @@ export const de: Dictionary = {
                     'Echtzeit',
                     'Mit Konto',
                 ],
+                genre: 'Soziale Deduktion, Partyspiel',
                 description:
-                    'Werwölfe online, mit deinen Freunden. Fortschritt, Kosmetik, Clans und ELO-Rangliste, dazu ein Discord-Bot, der Partien direkt von deinem Server aus startet.',
+                    'Werwölfe online, mit Freunden oder Fremden, auf Französisch. 31 Rollen, mehrere Spielmodi (Klassisch, Japanisch, Ultimate, One Night), 8 bis 18 Spieler, per Text oder per Sprache. Clans, Rangliste und ein Discord-Server.',
             },
         },
     },
@@ -118,7 +123,7 @@ export const de: Dictionary = {
     legal: {
         title: 'Impressum',
         titleTag: 'Impressum — jeux.leoderoin.fr',
-        description: 'Herausgeber, Hoster und Nutzungsbedingungen von jeux.leoderoin.fr.',
+        description: 'Herausgeber, Hoster und Nutzungsbedingungen von jeux.leoderoin.fr, einer privaten, nicht gewerblichen Seite ohne Werbung und ohne Affiliate-Links.',
         heading: 'Impressum',
         lede: 'Die Angaben, die das französische Recht für eine öffentlich zugängliche Seite verlangt.',
         sections: [

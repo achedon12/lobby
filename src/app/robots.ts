@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     return {
         rules: { userAgent: '*', allow: '/' },
         sitemap: `${SITE_URL}/sitemap.xml`,
-        host: SITE_URL,
+        // Pas de `Host:` : directive propre à Yandex, abandonnée par lui-même
+        // et ignorée de Google — et la canonique dit déjà quel hôte fait foi.
     };
 }

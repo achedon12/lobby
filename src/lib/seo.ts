@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { GAMES } from '@/data/games';
+import { PLAYABLE_GAMES } from '@/data/games';
 import { getDictionary } from '@/i18n';
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/config';
 import { path, url, type RouteKey } from '@/i18n/routes';
 import { AUTHOR, GOOGLE_SITE_VERIFICATION, SITE_URL } from './site';
+import { UPDATED } from './updated';
 
 // Codes complets exigés par Open Graph — `og:locale` refuse un code de langue
 // nu comme « fr ». Les `hreflang`, eux, se contentent de la langue seule : y
@@ -87,15 +88,25 @@ export function buildMetadata(locale: Locale, key: RouteKey = 'home'): Metadata 
     };
 }
 
-// Un seul graphe par page : le `@id` du site est référencé par les autres
-// entités, ce qui évite à Google de deviner qu'elles parlent du même site.
+// Un seul graphe par page : le `@id` du site et celui de l'auteur sont
+// référencés par les autres entités, ce qui évite à Google de deviner qu'elles
+// parlent du même site — et de la même personne.
+// `<` échappé : une chaîne contenant `</script>` fermerait la balise qui porte
+// le JSON. Aucune ne le fait aujourd'hui ; c'est la règle qui le garantit.
+function serialize(graph: unknown): string {
+    return JSON.stringify(graph).replace(/</g, '\\u003c');
+}
+
 export function buildJsonLd(locale: Locale, key: RouteKey = 'home'): string {
     const dictionary = getDictionary(locale);
     const pageUrl = url(key, locale, SITE_URL);
+    const homeUrl = url('home', locale, SITE_URL);
+    const personId = `${SITE_URL}/#person`;
+    const websiteId = `${SITE_URL}/#website`;
 
-    const author = {
+    const person = {
         '@type': 'Person',
-        '@id': `${SITE_URL}/#person`,
+        '@id': personId,
         name: AUTHOR.name,
         url: AUTHOR.site,
         sameAs: [AUTHOR.site, AUTHOR.github],
@@ -103,20 +114,21 @@ export function buildJsonLd(locale: Locale, key: RouteKey = 'home'): string {
 
     const website = {
         '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: `${SITE_URL}${path('home', locale)}`,
+        '@id': websiteId,
+        url: homeUrl,
         name: dictionary.meta.title,
         description: dictionary.meta.description,
         inLanguage: locale,
-        author,
-        publisher: { '@id': `${SITE_URL}/#person` },
+        author: { '@id': personId },
+        publisher: { '@id': personId },
     };
 
     if (key !== 'home') {
-        return JSON.stringify({
+        return serialize({
             '@context': 'https://schema.org',
             '@graph': [
                 website,
+                person,
                 {
                     // `AboutPage` pour « à propos », `WebPage` pour les pages
                     // légales : décrire un impressum comme une page « à propos »
@@ -127,38 +139,82 @@ export function buildJsonLd(locale: Locale, key: RouteKey = 'home'): string {
                     name: dictionary[key].heading,
                     description: dictionary[key].description,
                     inLanguage: locale,
-                    isPartOf: { '@id': `${SITE_URL}/#website` },
-                    about: { '@id': `${SITE_URL}/#person` },
+                    isPartOf: { '@id': websiteId },
+                    about: { '@id': personId },
+                    breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+                    dateModified: UPDATED[key],
+                },
+                {
+                    // Deux niveaux, l'accueil puis la page : c'est tout ce que
+                    // le site a de profondeur, et c'est ce que Google affiche
+                    // à la place de l'URL brute dans ses résultats.
+                    '@type': 'BreadcrumbList',
+                    '@id': `${pageUrl}#breadcrumb`,
+                    itemListElement: [
+                        {
+                            '@type': 'ListItem',
+                            position: 1,
+                            name: dictionary.meta.title,
+                            item: homeUrl,
+                        },
+                        {
+                            '@type': 'ListItem',
+                            position: 2,
+                            name: dictionary[key].title,
+                            item: pageUrl,
+                        },
+                    ],
                 },
             ],
         });
     }
 
-    return JSON.stringify({
+    return serialize({
         '@context': 'https://schema.org',
         '@graph': [
             website,
+            person,
             {
+                '@type': 'CollectionPage',
+                '@id': `${pageUrl}#page`,
+                url: pageUrl,
+                name: dictionary.meta.titleTag,
+                description: dictionary.meta.description,
+                inLanguage: locale,
+                isPartOf: { '@id': websiteId },
+                mainEntity: { '@id': `${pageUrl}#games` },
+                dateModified: UPDATED.home,
+            },
+            {
+                // Les jeux JOUABLES seulement : un jeu `soon` n'a pas encore
+                // d'adresse qui réponde, l'annoncer comme un `VideoGame` à
+                // prix zéro et « en stock » serait une donnée structurée
+                // fausse — que Google sanctionne en ignorant tout le bloc.
                 '@type': 'ItemList',
                 '@id': `${pageUrl}#games`,
                 name: dictionary.games.heading,
-                numberOfItems: GAMES.length,
-                itemListOrder: 'https://schema.org/ItemListOrderAscending',
-                itemListElement: GAMES.map((game, index) => {
+                numberOfItems: PLAYABLE_GAMES.length,
+                itemListOrder: 'https://schema.org/ItemListUnordered',
+                itemListElement: PLAYABLE_GAMES.map((game, index) => {
                     const copy = dictionary.games.items[game.id];
                     return {
                         '@type': 'ListItem',
                         position: index + 1,
                         item: {
                             '@type': 'VideoGame',
+                            '@id': `${game.url}/#game`,
                             name: copy.name,
                             description: copy.description,
-                            url: game.url,
-                            inLanguage: locale,
-                            author,
+                            url: `${game.url}/`,
+                            // Les langues du JEU, pas celle de cette page.
+                            inLanguage: [...game.languages],
+                            genre: copy.genre.split(', '),
+                            author: { '@id': personId },
+                            datePublished: String(game.year),
                             gamePlatform: 'Web browser',
                             applicationCategory: 'GameApplication',
                             operatingSystem: 'Any',
+                            isAccessibleForFree: true,
                             // Le prix zéro doit être déclaré : sans `offers`, un
                             // jeu gratuit n'est pas signalé comme tel.
                             offers: {
@@ -166,6 +222,7 @@ export function buildJsonLd(locale: Locale, key: RouteKey = 'home'): string {
                                 price: 0,
                                 priceCurrency: 'EUR',
                                 availability: 'https://schema.org/InStock',
+                                url: `${game.url}/`,
                             },
                         },
                     };
